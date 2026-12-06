@@ -78,7 +78,10 @@ function committedDate(file) {
 const indexablePages = htmlFiles.filter((file) => {
   const rel = relative('dist', file).split('\\').join('/');
   const html = readFileSync(file, 'utf8');
-  return rel !== '404.html' && !/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);
+  // Google Search Console verification files are not real pages; keep them out of the sitemap
+  // (scripts/verify-build.mjs applies the same rule).
+  const isGoogleVerificationFile = /^google[a-z0-9_-]+\.html$/i.test(rel);
+  return rel !== '404.html' && !isGoogleVerificationFile && !/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);
 }).sort((a, b) => routeFor(a).localeCompare(routeFor(b)));
 const sitemapEntries = indexablePages.map((file) => {
   const route = routeFor(file);
