@@ -15,6 +15,8 @@ if (!['https:', 'http:'].includes(parsedSiteUrl.protocol) || parsedSiteUrl.usern
 if (parsedSiteUrl.pathname !== '/') throw new Error('Deploy this static website at the domain root; URL must not include a repository subdirectory.');
 if (process.env.CONTEXT === 'production' && parsedSiteUrl.protocol !== 'https:') throw new Error('Production builds must use HTTPS.');
 const siteUrl = parsedSiteUrl.origin.replace(/\/+$/, '');
+const gscToken = (config.googleSiteVerification || '').trim();
+if (gscToken && !/^[A-Za-z0-9_-]{20,100}$/.test(gscToken)) throw new Error('googleSiteVerification in site.config.json must be only the token from the Google Search Console HTML tag (the content value).');
 const email = (config.contactEmail || '').trim();
 if (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) throw new Error('contactEmail in site.config.json is not a valid email address.');
 const contact = email
@@ -44,7 +46,8 @@ for (const file of walk('dist')) {
 const htmlFiles = walk('dist').filter((file) => extname(file) === '.html');
 for (const file of walk('dist')) {
   if (!['.html', '.xml', '.txt'].includes(extname(file))) continue;
-  const text = readFileSync(file, 'utf8').replaceAll('__SITE_URL__', siteUrl).replaceAll('__CONTACT__', contact);
+  let text = readFileSync(file, 'utf8').replaceAll('__SITE_URL__', siteUrl).replaceAll('__CONTACT__', contact);
+  if (gscToken && extname(file) === '.html' && /<head[^>]*>/.test(text)) text = text.replace(/<head[^>]*>/, (m) => `${m}<meta name="google-site-verification" content="${gscToken}">`);
   writeFileSync(file, text);
 }
 

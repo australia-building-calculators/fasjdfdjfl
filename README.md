@@ -81,3 +81,7 @@ Some calculators provide simplified estimates and do not cover every tax, employ
 Yearly update: tax rates in `assets/js/tax-engine.js` and `extras-engine.js`; figures written as text in `content/articles.mjs`, `scripts/generate-pages.mjs` and the calculator pages; holidays in `content/holidays-2027.mjs`; `UPDATED` in `scripts/layout.mjs`.
 
 The build now adds a content version to CSS and JavaScript links. The page counts above ("nine calculators") describe version 1; there are now thirteen.
+
+## Google Search Console
+
+Easiest: add the site as a Domain property and verify with the DNS record. If you use a URL-prefix property with the "HTML tag" method, copy only the `content` value of the tag into `googleSiteVerification` in `site.config.json`, redeploy, then press Verify. The tag is added to every page. Then submit `https://aussiecalculator.netlify.app/sitemap.xml`.
