@@ -20,11 +20,17 @@ const routeFor = (file) => {
 };
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const attr = (tag, name) => tag?.match(new RegExp(`\\b${name}=[\"']([^\"']*)[\"']`, 'i'))?.[1];
-const findTag = (html, selector, attribute, expected) => [...html.matchAll(new RegExp(`<${selector}\\b[^>]*>`, 'gi'))].map((m) => m[0]).find((tag) => attr(tag, attribute)?.toLowerCase() === expected.toLowerCase());
+const findTag = (html, selector, attribute, expected) => [...html.matchAll(new RegExp(`<${selector}\\b[^>]*>`, 'gi'))].map((m) => m[0]).find((tag) => attr(tag, attribute)?.toLowerCase() === expected.toLowerCase());  
 const indexable = htmlFiles.filter((file) => {
   const rel = relative(root, file).split('\\').join('/');
   const html = readFileSync(file, 'utf8');
-  return rel !== '404.html' && !/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);
+
+  // Ignore Google's verification HTML file in SEO checks
+  const isGoogleVerificationFile = /^google[a-z0-9_-]+\.html$/i.test(rel);
+
+  return rel !== '404.html'
+    && !isGoogleVerificationFile
+    && !/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html);
 });
 if (htmlFiles.length < 54) errors.push(`Expected at least 54 HTML pages; found ${htmlFiles.length}.`);
 const titles = new Map(), descriptions = new Map(), expectedUrls = new Set();
